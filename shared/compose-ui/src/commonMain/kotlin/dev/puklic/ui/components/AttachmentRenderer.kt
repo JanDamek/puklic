@@ -2,6 +2,10 @@ package dev.puklic.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import dev.puklic.ui.resources.a11y_open_attachment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -111,7 +115,7 @@ internal fun ImageAttachment(attachment: Attachment, modifier: Modifier = Modifi
         modifier = modifier
             .then(imageSizeModifier(attachment.width, attachment.height))
             .clip(RoundedCornerShape(8.dp))
-            .clickable { viewing = attachment },
+            .clickable(role = Role.Button) { viewing = attachment },
     )
     val current = viewing
     if (current != null) {
@@ -127,7 +131,7 @@ internal fun VideoAttachment(attachment: Attachment, onOpen: () -> Unit) {
             .then(imageSizeModifier(attachment.width, attachment.height))
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onOpen),
+            .clickable(role = Role.Button, onClick = onOpen),
     ) {
         Box(
             modifier = Modifier
@@ -192,10 +196,12 @@ private fun formatDuration(seconds: Float): String {
 internal fun FileAttachment(attachment: Attachment, onOpen: () -> Unit) {
     val spacing = LocalPuklicSpacing.current
     val extension = attachment.filename.substringAfterLast('.', "").uppercase().take(4)
+    val openLabel = stringResource(Res.string.a11y_open_attachment, attachment.filename)
     Card(
         modifier = Modifier
             .widthIn(max = MaxImageWidth)
-            .clickable(onClick = onOpen),
+            .clickable(role = Role.Button, onClick = onOpen)
+            .semantics { contentDescription = openLabel },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,

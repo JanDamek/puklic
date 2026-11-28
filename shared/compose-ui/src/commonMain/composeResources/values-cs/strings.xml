@@ -321,4 +321,19 @@
     <string name="message_list_error_failed">Zprávy se nepodařilo načíst: %1$s</string>
     <string name="message_list_error_timed_out">Načítání zpráv vypršelo.</string>
     <string name="message_list_error_generic">Zprávy se nepodařilo načíst.</string>
+    <string name="a11y_selected">Vybráno</string>
+    <string name="a11y_unread">Nepřečteno</string>
+    <string name="a11y_mentions">Zmínky: %1$s</string>
+    <string name="a11y_expanded">Rozbaleno</string>
+    <string name="a11y_collapsed">Sbaleno</string>
+    <string name="a11y_reaction">Reakce %1$s: %2$s</string>
+    <string name="a11y_add_reaction">Přidat reakci</string>
+    <string name="a11y_open_link">Otevřít odkaz</string>
+    <string name="a11y_open_attachment">Otevřít %1$s</string>
+    <string name="a11y_presence_online">Online</string>
+    <string name="a11y_presence_idle">Neaktivní</string>
+    <string name="a11y_presence_dnd">Nerušit</string>
+    <string name="a11y_presence_offline">Offline</string>
+    <string name="voice_settings_no_device">(žádné zařízení není k dispozici)</string>
+    <string name="guild_rail_direct_messages_description">Přímé zprávy</string>
 </resources>

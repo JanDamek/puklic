@@ -307,3 +307,4 @@ fun Modifier.puklicFocusable(): Modifier  // keyboard focus ring
 4. One Composable per file (no mega-files)
 5. Preview Composable in `:shared:compose-ui` `androidMain` / `desktopMain` source set (preview infra Phase 5)
 6. Unit / UI tests with mock state — Compose UI test runner
+7. Accessibility conventions (descriptions, roles, states, keyboard) in [`accessibility.md`](accessibility.md)

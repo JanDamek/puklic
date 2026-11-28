@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import dev.puklic.ui.components.liveRegionSemantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -120,7 +121,7 @@ private fun BarRow(
 private fun BarTitle(text: String, modifier: Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(
         text = text,
-        modifier = modifier,
+        modifier = modifier.liveRegionSemantics(),
         style = MaterialTheme.typography.labelLarge,
         color = color,
         maxLines = 1,

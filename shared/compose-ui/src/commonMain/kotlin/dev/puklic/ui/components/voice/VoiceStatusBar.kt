@@ -29,6 +29,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import dev.puklic.ui.components.liveRegionSemantics
 import androidx.compose.ui.unit.dp
 import dev.puklic.voice.DaveUiState
 import dev.puklic.voice.VoiceState
@@ -116,6 +118,7 @@ private fun ConnectingBar(channelLabel: String?, modifier: Modifier) {
                 ?: stringResource(Res.string.voice_status_connecting),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.liveRegionSemantics(),
         )
     }
 }
@@ -163,6 +166,7 @@ private fun ConnectedBar(
                 style = MaterialTheme.typography.labelSmall,
                 color = if (sharing) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.liveRegionSemantics(),
             )
             DaveLockIcon(daveState, onVerifyCall = onVerifyCall)
         }
@@ -229,7 +233,7 @@ private fun FailedBar(reason: String, onRetry: () -> Unit, modifier: Modifier) {
             text = stringResource(Res.string.voice_status_failed, reason),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.padding(end = 8.dp),
+            modifier = Modifier.liveRegionSemantics(LiveRegionMode.Assertive).padding(end = 8.dp),
         )
         TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
     }

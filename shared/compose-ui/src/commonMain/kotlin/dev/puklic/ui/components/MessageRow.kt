@@ -2,6 +2,8 @@ package dev.puklic.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import dev.puklic.ui.resources.a11y_open_link
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -291,6 +293,7 @@ private val EmbedFooterIconSize = 16.dp
 @Composable
 private fun EmbedCard(embed: MessageEmbed) {
     val spacing = LocalPuklicSpacing.current
+    val openLinkLabel = stringResource(Res.string.a11y_open_link)
     val accent = embed.color?.let { Color(0xFF000000.toInt() or (it and 0xFFFFFF)) }
         ?: MaterialTheme.colorScheme.primary
     val uri = LocalUriHandler.current
@@ -316,7 +319,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                     text = name,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = embed.provider?.url?.let { Modifier.clickable { uri.openUri(it) } }
+                    modifier = embed.provider?.url?.let { Modifier.clickable(role = Role.Button) { uri.openUri(it) } }
                         ?: Modifier,
                 )
             }
@@ -338,7 +341,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                         text = author.name,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = author.url?.let { Modifier.clickable { uri.openUri(it) } } ?: Modifier,
+                        modifier = author.url?.let { Modifier.clickable(role = Role.Button) { uri.openUri(it) } } ?: Modifier,
                     )
                 }
             }
@@ -357,7 +360,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                     ) {
                         titleText?.let { title ->
                             val clickable = embed.url?.let { url ->
-                                Modifier.clickable { uri.openUri(url) }
+                                Modifier.clickable(role = Role.Button) { uri.openUri(url) }
                             } ?: Modifier
                             Text(
                                 text = title,
@@ -382,14 +385,14 @@ private fun EmbedCard(embed: MessageEmbed) {
                     thumbnail?.let { thumb ->
                         AsyncImage(
                             model = thumb.proxyUrl ?: thumb.url,
-                            contentDescription = null,
+                            contentDescription = embed.url?.let { embed.title ?: openLinkLabel },
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(EmbedThumbnailSize)
                                 .clip(RoundedCornerShape(4.dp))
                                 .let { m ->
                                     val openUrl = embed.url
-                            if (openUrl != null) m.clickable { uri.openUri(openUrl) } else m
+                            if (openUrl != null) m.clickable(role = Role.Button) { uri.openUri(openUrl) } else m
                                 },
                         )
                     }
@@ -416,7 +419,7 @@ private fun EmbedCard(embed: MessageEmbed) {
             embed.image?.let { img ->
                 AsyncImage(
                     model = img.proxyUrl ?: img.url,
-                    contentDescription = embed.title,
+                    contentDescription = embed.title ?: openLinkLabel,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .widthIn(max = EmbedImageMaxWidth)
@@ -424,7 +427,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                         .clip(RoundedCornerShape(4.dp))
                         .let { m ->
                             val openUrl = embed.url
-                            if (openUrl != null) m.clickable { uri.openUri(openUrl) } else m
+                            if (openUrl != null) m.clickable(role = Role.Button) { uri.openUri(openUrl) } else m
                         },
                 )
             }

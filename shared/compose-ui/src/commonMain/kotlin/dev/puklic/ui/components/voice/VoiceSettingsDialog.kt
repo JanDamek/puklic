@@ -1,6 +1,9 @@
 package dev.puklic.ui.components.voice
 
-import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import dev.puklic.ui.resources.voice_settings_no_device
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -87,10 +90,10 @@ private fun DeviceDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = devices.firstOrNull { it.id == selectedId }?.displayName
-        ?: "(no device available)"
+        ?: stringResource(Res.string.voice_settings_no_device)
     OutlinedButton(
         onClick = { expanded = true },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { role = Role.DropdownList },
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -108,7 +111,7 @@ private fun DeviceDropdown(
         devices.forEach { d ->
             DropdownMenuItem(
                 text = {
-                    Row(modifier = Modifier.padding(end = 12.dp).clickable { /* row click bound below */ }) {
+                    Row(modifier = Modifier.padding(end = 12.dp)) {
                         Text(d.displayName)
                     }
                 },

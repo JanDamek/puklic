@@ -8,6 +8,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import dev.puklic.ui.resources.Res
+import dev.puklic.ui.resources.a11y_presence_dnd
+import dev.puklic.ui.resources.a11y_presence_idle
+import dev.puklic.ui.resources.a11y_presence_offline
+import dev.puklic.ui.resources.a11y_presence_online
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,11 +85,13 @@ public fun PuklicAvatar(
     val dotSize = size * PRESENCE_DOT_RATIO
     val ring = dotSize * PRESENCE_RING_RATIO
     val dotColor = presence.toDotColor()
-    Box(modifier = modifier.size(size)) {
+    val presenceText = presence.spokenName()
+    Box(modifier = modifier.size(size).semantics(mergeDescendants = true) { stateDescription = presenceText }) {
         AvatarCircle(user = user, size = size, modifier = Modifier)
         Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
+                .clearAndSetSemantics {}
                 .size(dotSize)
                 .background(ringColor, CircleShape)
                 .padding(ring)
@@ -119,3 +130,13 @@ internal fun PresenceState.toDotColor(): Color {
         PresenceState.OFFLINE, PresenceState.INVISIBLE -> c.presenceOffline
     }
 }
+
+@Composable
+private fun PresenceState.spokenName(): String = stringResource(
+    when (this) {
+        PresenceState.ONLINE -> Res.string.a11y_presence_online
+        PresenceState.IDLE -> Res.string.a11y_presence_idle
+        PresenceState.DO_NOT_DISTURB -> Res.string.a11y_presence_dnd
+        PresenceState.OFFLINE, PresenceState.INVISIBLE -> Res.string.a11y_presence_offline
+    },
+)

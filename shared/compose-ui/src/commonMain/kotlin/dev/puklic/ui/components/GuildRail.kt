@@ -2,6 +2,11 @@ package dev.puklic.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import dev.puklic.ui.resources.guild_rail_direct_messages_description
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -121,7 +126,7 @@ private fun RailActionItem(icon: ImageVector, description: String, onClick: () -
             .width(RAIL_ITEM_SIZE_DP.dp)
             .height(RAIL_ITEM_SIZE_DP.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -136,12 +141,14 @@ private fun RailActionItem(icon: ImageVector, description: String, onClick: () -
 private fun HomeRailItem(isSelected: Boolean, onClick: () -> Unit) {
     val bg = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
     val fg = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+    val description = stringResource(Res.string.guild_rail_direct_messages_description)
     Box(
         modifier = Modifier
             .width(RAIL_ITEM_SIZE_DP.dp)
             .height(RAIL_ITEM_SIZE_DP.dp)
             .background(bg, shape = CircleShape)
-            .clickable(onClick = onClick),
+            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Text(stringResource(Res.string.guild_rail_direct_messages_label), style = MaterialTheme.typography.labelSmall, color = fg)

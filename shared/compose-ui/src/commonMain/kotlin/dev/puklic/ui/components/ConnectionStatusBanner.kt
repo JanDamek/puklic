@@ -60,6 +60,7 @@ public fun ConnectionStatusBanner(
     }
     Row(
         modifier = modifier
+            .liveRegionSemantics()
             .fillMaxWidth()
             .background(background)
             .padding(horizontal = spacing.space4, vertical = spacing.space3),

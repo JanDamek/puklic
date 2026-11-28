@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -169,7 +170,7 @@ private fun SourceCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = CARD_MIN_HEIGHT_DP.dp)
-            .selectable(selected = selected, onClick = onClick),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
             else MaterialTheme.colorScheme.surfaceVariant,

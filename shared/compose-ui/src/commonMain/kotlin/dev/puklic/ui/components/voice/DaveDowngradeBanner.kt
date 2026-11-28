@@ -12,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.LiveRegionMode
+import dev.puklic.ui.components.liveRegionSemantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,7 @@ public fun DaveDowngradeBanner(
 ) {
     Row(
         modifier = modifier
+            .liveRegionSemantics(LiveRegionMode.Assertive)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(horizontal = BANNER_HPAD_DP.dp, vertical = BANNER_VPAD_DP.dp),

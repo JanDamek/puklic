@@ -309,4 +309,19 @@
     <string name="message_list_error_failed">Failed to load messages: %1$s</string>
     <string name="message_list_error_timed_out">Timed out loading messages.</string>
     <string name="message_list_error_generic">Failed to load messages.</string>
+    <string name="a11y_selected">Selected</string>
+    <string name="a11y_unread">Unread</string>
+    <string name="a11y_mentions">Mentions: %1$s</string>
+    <string name="a11y_expanded">Expanded</string>
+    <string name="a11y_collapsed">Collapsed</string>
+    <string name="a11y_reaction">Reaction %1$s: %2$s</string>
+    <string name="a11y_add_reaction">Add reaction</string>
+    <string name="a11y_open_link">Open link</string>
+    <string name="a11y_open_attachment">Open %1$s</string>
+    <string name="a11y_presence_online">Online</string>
+    <string name="a11y_presence_idle">Idle</string>
+    <string name="a11y_presence_dnd">Do not disturb</string>
+    <string name="a11y_presence_offline">Offline</string>
+    <string name="voice_settings_no_device">(no device available)</string>
+    <string name="guild_rail_direct_messages_description">Direct messages</string>
 </resources>

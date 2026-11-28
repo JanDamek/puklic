@@ -1,7 +1,7 @@
 package dev.puklic.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +14,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -45,12 +50,19 @@ public fun ChannelListItem(
     }
     val fontWeight = if (isUnread) FontWeight.Bold else FontWeight.Normal
     val isVoice = channel is GuildVoiceChannel
+    val channelName = channel.name.orEmpty()
+    val unreadText = unreadStateDescription(unreadCount > 0, mentionCount)
+    val voiceLabel = stringResource(Res.string.channel_voice_description)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(28.dp)
             .background(background)
-            .clickable(onClick = onClick)
+            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .semantics {
+                contentDescription = if (isVoice) "$voiceLabel $channelName" else channelName
+                unreadText?.let { stateDescription = it }
+            }
             .padding(horizontal = spacing.space4),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -59,7 +71,7 @@ public fun ChannelListItem(
             if (isVoice) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.VolumeUp,
-                    contentDescription = stringResource(Res.string.channel_voice_description),
+                    contentDescription = null,
                     tint = textColor,
                     modifier = Modifier.height(16.dp),
                 )
@@ -79,7 +91,10 @@ public fun ChannelListItem(
             }
         }
         if (mentionCount > 0) {
-            Badge(containerColor = MaterialTheme.colorScheme.error) {
+            Badge(
+                containerColor = MaterialTheme.colorScheme.error,
+                modifier = Modifier.clearAndSetSemantics {},
+            ) {
                 Text(if (mentionCount > 9) "9+" else mentionCount.toString())
             }
         }

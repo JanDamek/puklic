@@ -1,7 +1,8 @@
 package dev.puklic.ui.screens.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import dev.puklic.ui.components.consumeTaps
+import dev.puklic.ui.components.dismissOnEscape
+import dev.puklic.ui.components.dismissOnScrimTap
+import dev.puklic.ui.components.headingSemantics
+import dev.puklic.ui.resources.common_close
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,18 +57,23 @@ public fun SettingsOverlay(
 ) {
     if (!isOpen) return
     val spacing = LocalPuklicSpacing.current
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.6f))
-            .clickable(onClick = onClose),
+            .dismissOnScrimTap(onClose)
+            .focusRequester(focusRequester)
+            .focusable()
+            .dismissOnEscape(onClose),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(spacing.space5)
                 .background(MaterialTheme.colorScheme.surface)
-                .clickable(enabled = false) {},
+                .consumeTaps(),
         ) {
             Column(
                 modifier = Modifier
@@ -64,13 +82,21 @@ public fun SettingsOverlay(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(spacing.space4),
             ) {
-                Text(stringResource(Res.string.settings_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(Res.string.settings_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.headingSemantics(),
+                )
                 SettingsCategory.entries.forEach { category ->
                     Text(
                         text = category.label(),
                         modifier = Modifier
                             .padding(vertical = spacing.space3)
-                            .clickable { onCategorySelect(category) },
+                            .selectable(
+                                selected = category == selectedCategory,
+                                role = Role.Tab,
+                                onClick = { onCategorySelect(category) },
+                            ),
                         color = if (category == selectedCategory) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -83,11 +109,16 @@ public fun SettingsOverlay(
                 content()
             }
         }
+        val closeLabel = stringResource(Res.string.common_close)
         IconButton(
             onClick = onClose,
             modifier = Modifier.align(Alignment.TopEnd).padding(spacing.space4),
         ) {
-            Text("✕", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "✕",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.clearAndSetSemantics { contentDescription = closeLabel },
+            )
         }
     }
 }

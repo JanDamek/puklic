@@ -2,6 +2,7 @@ package dev.puklic.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,6 +17,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import dev.puklic.ui.resources.Res
+import dev.puklic.ui.resources.a11y_add_reaction
+import dev.puklic.ui.resources.a11y_reaction
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -67,13 +75,15 @@ private fun ReactionChip(reaction: Reaction, onClick: () -> Unit) {
     } else {
         null
     }
+    val description = stringResource(Res.string.a11y_reaction, reaction.emoji.spokenName(), reaction.count.toString())
     Surface(
         shape = ChipShape,
         color = bg,
         border = border,
         modifier = Modifier
             .height(ChipHeight)
-            .clickable(onClick = onClick),
+            .toggleable(value = reaction.me, role = Role.Checkbox, onValueChange = { onClick() })
+            .semantics { contentDescription = description },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 6.dp),
@@ -93,12 +103,14 @@ private fun ReactionChip(reaction: Reaction, onClick: () -> Unit) {
 
 @Composable
 private fun AddReactionChip(onClick: () -> Unit) {
+    val description = stringResource(Res.string.a11y_add_reaction)
     Surface(
         shape = ChipShape,
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier
             .height(ChipHeight)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp),
@@ -120,8 +132,13 @@ internal fun EmojiVisual(emoji: EmojiRef) {
         is EmojiRef.Unicode -> Text(text = emoji.codepoint, fontSize = 14.sp)
         is EmojiRef.Custom -> AsyncImage(
             model = EmojiCdnUrl.build(emoji, size = 16),
-            contentDescription = emoji.name,
+            contentDescription = null,
             modifier = Modifier.size(16.dp),
         )
     }
+}
+
+private fun EmojiRef.spokenName(): String = when (this) {
+    is EmojiRef.Unicode -> codepoint
+    is EmojiRef.Custom -> name
 }

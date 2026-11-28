@@ -1,7 +1,7 @@
 package dev.puklic.ui.screens.palette
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
+import dev.puklic.ui.components.consumeTaps
+import dev.puklic.ui.components.dismissOnEscape
+import dev.puklic.ui.components.dismissOnScrimTap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,11 +59,14 @@ public fun CommandPaletteOverlay(
     onDismiss: () -> Unit,
 ) {
     if (!isOpen) return
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.6f))
-            .clickable(onClick = onDismiss),
+            .dismissOnScrimTap(onDismiss)
+            .dismissOnEscape(onDismiss),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -64,7 +75,7 @@ public fun CommandPaletteOverlay(
                 .size(width = 640.dp, height = 480.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer)
-                .clickable(enabled = false) {}
+                .consumeTaps()
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -72,7 +83,7 @@ public fun CommandPaletteOverlay(
                 value = state.query,
                 onValueChange = onQueryChange,
                 placeholder = { Text(stringResource(Res.string.palette_search_placeholder)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 singleLine = true,
             )
             if (state.results.isEmpty()) {
@@ -90,7 +101,11 @@ public fun CommandPaletteOverlay(
                             .background(
                                 if (highlighted) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                             )
-                            .clickable { onSelect(result) }
+                            .selectable(
+                                selected = highlighted,
+                                role = Role.Button,
+                                onClick = { onSelect(result) },
+                            )
                             .padding(8.dp),
                     )
                 }

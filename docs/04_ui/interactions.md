@@ -124,6 +124,8 @@ No aggressive gesture chaining — users should not have to discover a hidden ge
 
 ## Accessibility
 
+Implemented conventions (descriptions, roles, states, `Esc` handling, live regions) are documented in [`accessibility.md`](accessibility.md).
+
 MVP minimums:
 - All interactive elements have `contentDescription` (Compose semantics)
 - Tab order matches visual order

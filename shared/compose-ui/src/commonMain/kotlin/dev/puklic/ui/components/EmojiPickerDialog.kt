@@ -1,6 +1,7 @@
 package dev.puklic.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,7 +88,7 @@ public fun EmojiPickerDialog(
                             Box(
                                 modifier = Modifier
                                     .size(32.dp)
-                                    .clickable { onPick(emoji) }
+                                    .clickable(role = Role.Button) { onPick(emoji) }
                                     .padding(4.dp),
                                 contentAlignment = Alignment.Center,
                             ) {

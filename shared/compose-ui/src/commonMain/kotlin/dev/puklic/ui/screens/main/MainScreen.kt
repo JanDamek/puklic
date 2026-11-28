@@ -1,7 +1,13 @@
 package dev.puklic.ui.screens.main
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import dev.puklic.ui.components.headingSemantics
+import dev.puklic.ui.components.unreadStateDescription
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -569,6 +575,7 @@ private fun DmListPane(
                 stringResource(Res.string.main_direct_messages_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.headingSemantics(),
             )
             IconButton(onClick = onStartNewDm) {
                 Icon(
@@ -614,12 +621,14 @@ private fun DmRow(
     onClick: () -> Unit,
 ) {
     val bg = if (isSelected) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent
+    val unreadText = unreadStateDescription(hasUnread = false, mentionCount = mentionCount)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(36.dp)
             .background(bg)
-            .clickable(onClick = onClick)
+            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .semantics { unreadText?.let { stateDescription = it } }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -635,6 +644,7 @@ private fun DmRow(
             Badge(
                 containerColor = MaterialTheme.colorScheme.error,
                 contentColor = MaterialTheme.colorScheme.onError,
+                modifier = Modifier.clearAndSetSemantics {},
             ) {
                 Text(if (mentionCount > 9) "9+" else mentionCount.toString())
             }
@@ -659,6 +669,7 @@ private fun ChannelListPane(
             stringResource(Res.string.main_channels_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.headingSemantics(),
         )
         Spacer(Modifier.height(spacing.space4))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

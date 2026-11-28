@@ -1,6 +1,7 @@
 package dev.puklic.ui.components.voice
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -40,7 +41,7 @@ public fun DaveLockIcon(
         DaveUiState.Off -> stringResource(Res.string.voice_dave_off)
     }
     val clickModifier = if (active && onVerifyCall != null) {
-        Modifier.clickable(onClick = onVerifyCall)
+        Modifier.clickable(role = Role.Button, onClick = onVerifyCall)
     } else {
         Modifier
     }
