@@ -26,15 +26,15 @@ Material 3 color roles. **Placeholder hex** — final accent tuned during implem
 | Surface container | `colorScheme.surfaceContainer` | `#1A1E25` | Cards, dropdowns, command palette |
 | On surface | `colorScheme.onSurface` | `#E6EAF2` | Body text |
 | On surface variant | `colorScheme.onSurfaceVariant` | `#A8B0BD` | Secondary text — timestamps, metadata |
-| Outline | `colorScheme.outline` | `#2A3038` | Dividers, panel borders |
-| Outline variant | `colorScheme.outlineVariant` | `#1E232B` | Subtle dividers |
+| Outline | `colorScheme.outline` | `#6B7585` | Control borders (text fields, outlined buttons, switch tracks); 3.8:1 on surface, 4.1:1 on background |
+| Outline variant | `colorScheme.outlineVariant` | `#1E232B` | Dividers and panel separators (decorative, deliberately low contrast) |
 | Error | `colorScheme.error` | `#FF6B6B` | Errors, destructive actions |
 | Mention | (custom) | `#FFD66B` | @mention highlight on text |
 | Mention background | (custom) | `#3D2E0A` | @mention message left-border |
 | Online | (custom) | `#43B581` | Presence dot |
 | Idle | (custom) | `#FAA61A` | Presence dot |
 | DND | (custom) | `#F04747` | Presence dot |
-| Offline | (custom) | `#747F8D` | Presence dot |
+| Offline | (custom) | `#7A8595` | Presence dot; 4.7:1 on surface, 5.1:1 on background |
 
 Custom tokens (mention, presence) are outside the M3 schema — they live in `PuklicColors` extension accessible via `CompositionLocal`.
 
@@ -133,11 +133,11 @@ Discord-specific icons (Boost crown, Nitro star, ...) are **not used** — Pukli
 |---|---|
 | Hover | Background `surfaceVariant`, transition 150 ms |
 | Active / pressed | Background `surfaceContainer`, scale 0.98 |
-| Focus (keyboard) | 2 dp outline `primary`, offset 2 dp |
+| Focus (keyboard) | 2 dp ring `primary` (7.25:1 on background), only while focus comes from the keyboard; `Modifier.keyboardFocusRing()` |
 | Selected (channel list, settings nav) | Background `primaryContainer`, text `primary` |
 | Disabled | Opacity 0.38 |
 
-**Keyboard focus ring is mandatory** — visible on everything that can be targeted with the keyboard. Compose does not show it by default on desktop; it must be forced.
+**Keyboard focus ring is mandatory** — visible on everything that can be targeted with the keyboard. It is drawn by `Modifier.keyboardFocusRing()` (`components/Accessibility.kt`); see [`accessibility.md`](accessibility.md).
 
 ## Mention highlight
 

@@ -67,7 +67,7 @@ public fun GuildRailItem(
                 .clip(CircleShape)
                 .then(selectionRing)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .selectable(selected = isSelected, role = Role.Tab, onClick = onClick),
+                .keyboardFocusRing(CircleShape).selectable(selected = isSelected, role = Role.Tab, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
             if (url != null) {

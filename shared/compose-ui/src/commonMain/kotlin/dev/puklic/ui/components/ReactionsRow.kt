@@ -82,7 +82,7 @@ private fun ReactionChip(reaction: Reaction, onClick: () -> Unit) {
         border = border,
         modifier = Modifier
             .height(ChipHeight)
-            .toggleable(value = reaction.me, role = Role.Checkbox, onValueChange = { onClick() })
+            .keyboardFocusRing().toggleable(value = reaction.me, role = Role.Checkbox, onValueChange = { onClick() })
             .semantics { contentDescription = description },
     ) {
         Row(
@@ -109,7 +109,7 @@ private fun AddReactionChip(onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier
             .height(ChipHeight)
-            .clickable(role = Role.Button, onClick = onClick)
+            .keyboardFocusRing().clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
     ) {
         Row(

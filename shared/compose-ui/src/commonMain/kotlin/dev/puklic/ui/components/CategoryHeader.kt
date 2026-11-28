@@ -35,7 +35,7 @@ public fun CategoryHeader(
         modifier = modifier
             .fillMaxWidth()
             .height(24.dp)
-            .clickable(role = Role.Button, onClick = onToggle)
+            .keyboardFocusRing().clickable(role = Role.Button, onClick = onToggle)
             .semantics {
                 heading()
                 contentDescription = label

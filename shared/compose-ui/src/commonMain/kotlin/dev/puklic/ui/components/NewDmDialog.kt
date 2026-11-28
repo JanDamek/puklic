@@ -112,7 +112,7 @@ private fun PickerRow(user: UserSummary, onPick: (UserId) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(44.dp)
-            .clickable(role = Role.Button) { onPick(user.id) }
+            .keyboardFocusRing().clickable(role = Role.Button) { onPick(user.id) }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

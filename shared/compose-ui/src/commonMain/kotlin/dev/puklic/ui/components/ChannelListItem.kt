@@ -58,7 +58,7 @@ public fun ChannelListItem(
             .fillMaxWidth()
             .height(28.dp)
             .background(background)
-            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .keyboardFocusRing().selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
             .semantics {
                 contentDescription = if (isVoice) "$voiceLabel $channelName" else channelName
                 unreadText?.let { stateDescription = it }

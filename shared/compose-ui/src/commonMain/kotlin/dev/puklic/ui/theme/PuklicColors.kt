@@ -23,7 +23,7 @@ public val PuklicDarkColorScheme: androidx.compose.material3.ColorScheme = darkC
     surfaceVariant = Color(0xFF1E232B),
     onSurfaceVariant = Color(0xFFA8B0BD),
     surfaceContainer = Color(0xFF1A1E25),
-    outline = Color(0xFF2A3038),
+    outline = Color(0xFF6B7585),
     outlineVariant = Color(0xFF1E232B),
     error = Color(0xFFFF6B6B),
     onError = Color(0xFF1A0000),
@@ -49,7 +49,7 @@ public val PuklicDarkCustomColors: PuklicCustomColors = PuklicCustomColors(
     presenceOnline = Color(0xFF43B581),
     presenceIdle = Color(0xFFFAA61A),
     presenceDnd = Color(0xFFF04747),
-    presenceOffline = Color(0xFF747F8D),
+    presenceOffline = Color(0xFF7A8595),
 )
 
 public val LocalPuklicColors: androidx.compose.runtime.ProvidableCompositionLocal<PuklicCustomColors> =

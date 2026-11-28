@@ -1,5 +1,6 @@
 package dev.puklic.ui.components
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -127,7 +128,7 @@ public fun Composer(
             Spacer(Modifier.height(spacing.space2))
         }
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
-            IconButton(onClick = onAttachClick, enabled = isEnabled) {
+            IconButton(modifier = Modifier.keyboardFocusRing(CircleShape), onClick = onAttachClick, enabled = isEnabled) {
                 Icon(Icons.Outlined.AttachFile, contentDescription = stringResource(Res.string.composer_attach_file))
             }
             OutlinedTextField(
@@ -142,7 +143,7 @@ public fun Composer(
                         onBlur = { focus.clearFocus() },
                     ),
             )
-            IconButton(onClick = attemptSend, enabled = canSend) {
+            IconButton(modifier = Modifier.keyboardFocusRing(CircleShape), onClick = attemptSend, enabled = canSend) {
                 Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = stringResource(Res.string.composer_send))
             }
         }

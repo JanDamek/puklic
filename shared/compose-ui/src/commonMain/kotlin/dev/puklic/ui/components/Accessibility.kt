@@ -1,8 +1,20 @@
 package dev.puklic.ui.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -30,6 +42,22 @@ internal fun Modifier.dismissOnEscape(onDismiss: () -> Unit): Modifier = onKeyEv
     val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
     if (isEscape) onDismiss()
     isEscape
+}
+
+private val FocusRingWidth = 2.dp
+private val FocusRingShape = RoundedCornerShape(6.dp)
+
+/**
+ * Draws a 2 dp `primary` ring around the element while it holds keyboard focus; mouse and touch focus stay unchanged.
+ * Place it directly before the `clickable` / `selectable` / `toggleable` (or on the modifier passed to a Material
+ * button) so it observes that node's focus.
+ */
+@Composable
+internal fun Modifier.keyboardFocusRing(shape: Shape = FocusRingShape): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    val keyboardDriven = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    val ring = if (focused && keyboardDriven) Modifier.border(FocusRingWidth, MaterialTheme.colorScheme.primary, shape) else Modifier
+    return onFocusChanged { focused = it.isFocused }.then(ring)
 }
 
 /** Pointer-only scrim tap handler: dismisses on tap without becoming a focusable, announced control. */

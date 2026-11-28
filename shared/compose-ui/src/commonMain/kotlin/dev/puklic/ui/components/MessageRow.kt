@@ -319,7 +319,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                     text = name,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = embed.provider?.url?.let { Modifier.clickable(role = Role.Button) { uri.openUri(it) } }
+                    modifier = embed.provider?.url?.let { Modifier.keyboardFocusRing().clickable(role = Role.Button) { uri.openUri(it) } }
                         ?: Modifier,
                 )
             }
@@ -341,7 +341,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                         text = author.name,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = author.url?.let { Modifier.clickable(role = Role.Button) { uri.openUri(it) } } ?: Modifier,
+                        modifier = author.url?.let { Modifier.keyboardFocusRing().clickable(role = Role.Button) { uri.openUri(it) } } ?: Modifier,
                     )
                 }
             }
@@ -360,7 +360,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                     ) {
                         titleText?.let { title ->
                             val clickable = embed.url?.let { url ->
-                                Modifier.clickable(role = Role.Button) { uri.openUri(url) }
+                                Modifier.keyboardFocusRing().clickable(role = Role.Button) { uri.openUri(url) }
                             } ?: Modifier
                             Text(
                                 text = title,
@@ -392,7 +392,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                                 .clip(RoundedCornerShape(4.dp))
                                 .let { m ->
                                     val openUrl = embed.url
-                            if (openUrl != null) m.clickable(role = Role.Button) { uri.openUri(openUrl) } else m
+                            if (openUrl != null) m.keyboardFocusRing().clickable(role = Role.Button) { uri.openUri(openUrl) } else m
                                 },
                         )
                     }
@@ -427,7 +427,7 @@ private fun EmbedCard(embed: MessageEmbed) {
                         .clip(RoundedCornerShape(4.dp))
                         .let { m ->
                             val openUrl = embed.url
-                            if (openUrl != null) m.clickable(role = Role.Button) { uri.openUri(openUrl) } else m
+                            if (openUrl != null) m.keyboardFocusRing().clickable(role = Role.Button) { uri.openUri(openUrl) } else m
                         },
                 )
             }

@@ -190,7 +190,7 @@ private fun SpoilerInline(
     val mod = Modifier
         .clip(RoundedCornerShape(3.dp))
         .background(if (revealed) revealedBg else hiddenBg)
-        .clickable(role = Role.Button) { revealed = true }
+        .keyboardFocusRing().clickable(role = Role.Button) { revealed = true }
         .padding(horizontal = 3.dp)
     Text(
         text = text,

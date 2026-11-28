@@ -1,5 +1,6 @@
 package dev.puklic.ui.screens.settings
 
+import dev.puklic.ui.components.keyboardFocusRing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.selection.selectable
@@ -92,7 +93,7 @@ public fun SettingsOverlay(
                         text = category.label(),
                         modifier = Modifier
                             .padding(vertical = spacing.space3)
-                            .selectable(
+                            .keyboardFocusRing().selectable(
                                 selected = category == selectedCategory,
                                 role = Role.Tab,
                                 onClick = { onCategorySelect(category) },

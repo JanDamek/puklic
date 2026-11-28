@@ -1,5 +1,6 @@
 package dev.puklic.ui.screens.main
 
+import dev.puklic.ui.components.keyboardFocusRing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
@@ -627,7 +628,7 @@ private fun DmRow(
             .fillMaxWidth()
             .height(36.dp)
             .background(bg)
-            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .keyboardFocusRing().selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
             .semantics { unreadText?.let { stateDescription = it } }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

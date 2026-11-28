@@ -126,7 +126,7 @@ private fun RailActionItem(icon: ImageVector, description: String, onClick: () -
             .width(RAIL_ITEM_SIZE_DP.dp)
             .height(RAIL_ITEM_SIZE_DP.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .keyboardFocusRing().clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -147,7 +147,7 @@ private fun HomeRailItem(isSelected: Boolean, onClick: () -> Unit) {
             .width(RAIL_ITEM_SIZE_DP.dp)
             .height(RAIL_ITEM_SIZE_DP.dp)
             .background(bg, shape = CircleShape)
-            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
+            .keyboardFocusRing().selectable(selected = isSelected, role = Role.Tab, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

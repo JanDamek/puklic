@@ -1,5 +1,6 @@
 package dev.puklic.ui.screens.palette
 
+import dev.puklic.ui.components.keyboardFocusRing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
@@ -101,7 +102,7 @@ public fun CommandPaletteOverlay(
                             .background(
                                 if (highlighted) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                             )
-                            .selectable(
+                            .keyboardFocusRing().selectable(
                                 selected = highlighted,
                                 role = Role.Button,
                                 onClick = { onSelect(result) },

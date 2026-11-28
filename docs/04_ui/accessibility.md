@@ -1,6 +1,6 @@
 # Accessibility
 
-Non-visual accessibility of `:shared:compose-ui` (PUKLIC-136). This document records conventions that change what assistive technology announces and how the keyboard behaves, without changing how the UI looks. Visual accessibility changes are listed under "Open items" and are not implemented until approved.
+Non-visual accessibility of `:shared:compose-ui` (PUKLIC-136). This document records conventions that change what assistive technology announces and how the keyboard behaves, plus the visual accessibility changes approved by Jan (focus ring, control contrast, offline dot).
 
 ## Screen readers
 
@@ -66,12 +66,14 @@ All texts spoken by assistive technology come from Compose resources ([`i18n.md`
 4. A status that changes while the screen is visible is a live region.
 5. Overlays handle `Esc` and request initial focus.
 
+## Visual accessibility (approved by Jan, PUKLIC-136)
+
+- **Keyboard focus ring:** `Modifier.keyboardFocusRing(shape)` in `components/Accessibility.kt` draws a 2 dp `primary` ring (7.25:1 on background) while the element is focused and the input mode is keyboard (`LocalInputModeManager`); mouse and touch focus are unchanged. Place it directly before `clickable` / `selectable` / `toggleable`, or on the modifier passed to a Material button, so it observes that node's focus. Applied to guild rail items, channel rows, category headers, reactions, attachments, embeds, emoji and user pickers, palette results, settings navigation, voice lock icon and the Composer buttons. Text fields keep the Material focused border.
+- **Control contrast:** `colorScheme.outline` is `#6B7585` (3.8:1 on surface, 4.1:1 on background, meeting the 3:1 non-text guideline) and is used by Material controls only (text fields, outlined buttons, switch tracks). Dividers and panel separators use `outlineVariant`, which is unchanged, so no divider changed visually. No separate token was needed because nothing but controls reads `outline`.
+- **Offline presence dot:** `presenceOffline` is `#7A8595` (4.7:1 on surface, 5.1:1 on background, still clearly grey against idle and online).
+- **Accepted:** the overlay scrim no longer shows a ripple (non-visual change, scrim is pointer-only).
+
 ## Open items (not implemented)
 
-Pending Jan's decision in PUKLIC-136, because they change how the UI looks:
-
-- Visible focus ring (keyboard focus indicator is currently the platform/Material default; `interactions.md` specifies a 2 dp primary outline).
-- Border and outline contrast: outline against background is about 1.4:1, below the 3:1 non-text guideline.
-- Offline presence dot contrast (about 4.3:1).
 - Reduced motion, high contrast theme and font scaling (Phase 5, see [`interactions.md`](interactions.md)).
 - Focus restoration to the previously focused control after an overlay closes is not implemented (Compose does not restore it automatically).

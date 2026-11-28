@@ -115,7 +115,7 @@ internal fun ImageAttachment(attachment: Attachment, modifier: Modifier = Modifi
         modifier = modifier
             .then(imageSizeModifier(attachment.width, attachment.height))
             .clip(RoundedCornerShape(8.dp))
-            .clickable(role = Role.Button) { viewing = attachment },
+            .keyboardFocusRing().clickable(role = Role.Button) { viewing = attachment },
     )
     val current = viewing
     if (current != null) {
@@ -131,7 +131,7 @@ internal fun VideoAttachment(attachment: Attachment, onOpen: () -> Unit) {
             .then(imageSizeModifier(attachment.width, attachment.height))
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(role = Role.Button, onClick = onOpen),
+            .keyboardFocusRing().clickable(role = Role.Button, onClick = onOpen),
     ) {
         Box(
             modifier = Modifier
@@ -200,7 +200,7 @@ internal fun FileAttachment(attachment: Attachment, onOpen: () -> Unit) {
     Card(
         modifier = Modifier
             .widthIn(max = MaxImageWidth)
-            .clickable(role = Role.Button, onClick = onOpen)
+            .keyboardFocusRing().clickable(role = Role.Button, onClick = onOpen)
             .semantics { contentDescription = openLabel },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,

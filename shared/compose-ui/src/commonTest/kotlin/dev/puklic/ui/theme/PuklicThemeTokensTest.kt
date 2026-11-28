@@ -27,7 +27,7 @@ class PuklicThemeTokensTest {
         PuklicDarkCustomColors.presenceOnline shouldBe Color(0xFF43B581)
         PuklicDarkCustomColors.presenceIdle shouldBe Color(0xFFFAA61A)
         PuklicDarkCustomColors.presenceDnd shouldBe Color(0xFFF04747)
-        PuklicDarkCustomColors.presenceOffline shouldBe Color(0xFF747F8D)
+        PuklicDarkCustomColors.presenceOffline shouldBe Color(0xFF7A8595)
         PuklicDarkCustomColors.mention shouldBe Color(0xFFFFD66B)
     }
 

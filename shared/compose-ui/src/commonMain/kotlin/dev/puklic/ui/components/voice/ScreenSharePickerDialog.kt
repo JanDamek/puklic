@@ -1,5 +1,6 @@
 package dev.puklic.ui.components.voice
 
+import dev.puklic.ui.components.keyboardFocusRing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -170,7 +171,7 @@ private fun SourceCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = CARD_MIN_HEIGHT_DP.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .keyboardFocusRing().selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
             else MaterialTheme.colorScheme.surfaceVariant,

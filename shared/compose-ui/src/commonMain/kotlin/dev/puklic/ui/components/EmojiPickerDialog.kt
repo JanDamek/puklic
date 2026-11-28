@@ -88,7 +88,7 @@ public fun EmojiPickerDialog(
                             Box(
                                 modifier = Modifier
                                     .size(32.dp)
-                                    .clickable(role = Role.Button) { onPick(emoji) }
+                                    .keyboardFocusRing().clickable(role = Role.Button) { onPick(emoji) }
                                     .padding(4.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
