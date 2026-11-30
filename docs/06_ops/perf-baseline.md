@@ -55,8 +55,9 @@ Notes:
   `/usr/bin/puklic` symlink injected by `patchDebPostBuild`; `fakeroot` is needed on the host). `jdeps` over the shrunk classpath reports
   no unresolved class reference (only javacpp's build-time Maven mojos). A headless probe on the shrunk jars encodes and decodes Opus
   through the bundled FFmpeg natives, instantiates the libdave MLS client and loads dbus-java (it stops only at the missing session bus).
-- Not verified: `.AppImage` / `.dmg` / `.msi` packaging, a live D-Bus tray against a session bus, a live voice call and screen sharing,
-  real GPU rendering (no session bus, audio server, macOS or Windows on this host).
+- Not verified on the build host: `.AppImage` / `.dmg` / `.msi` packaging, a live D-Bus tray against a session bus, a live voice call and
+  screen sharing, real GPU rendering (no session bus, audio server, macOS or Windows on that host). The first three Linux items were
+  re-checked on a quiet VM, see "Live check of the shrunk build on a Linux VM (PUKLIC-140)".
 - The idle margin is about 1 MB; any new eagerly loaded dependency can push it back over the target.
 - UI localization (PUKLIC-135): the first `Res.string.*` access runs the static initializer of the generated `String0_commonMainKt` /
   `String1_commonMainKt`, which loads about 200 lambda classes (`-Xlambdas=class`). A/B on the same host and flags (median of 3, shrunk
@@ -131,6 +132,27 @@ config, mock Discord on loopback. Spawn to milestone, 3 runs per render API (5 r
 Result: cold start to first frame is about 3.6 s, the 2 s target is NOT met. About 1.0 s is JVM start until `main`, the remaining
 2.6 s is from `main` to the first frame (DI graph, session connect at 2.2 s, Compose window and first composition). Not measured:
 real GPU (the VM only has llvmpipe), a physical desktop CPU, a warm class-data-sharing archive.
+
+## Live check of the shrunk build on a Linux VM (PUKLIC-140)
+
+Same VM as above (Ubuntu 24.04, XFCE session with session D-Bus and PipeWire, virtio-gpu, llvmpipe). Build: ProGuard-shrunk
+`createReleaseDistributable` of `main` at b757ceb; mock Discord on loopback.
+
+- Start and render: the shrunk image logs in against the mock and paints the full UI (server rail, channel list, localized texts,
+  icons) on a virtual display (`Xvfb`). No keep rule was missing. The real VM display grabs black for the shrunk **and** the unshrunk
+  image (the Compose canvas is mapped, the log shows `first-frame`), so that is a property of the VM display, not of ProGuard;
+  verify rendering on a real display or Xvfb.
+- `.AppImage`: `desktop/app/src/main/appimage/build-appimage.sh` over the shrunk app image produces a 130 MB
+  `Puklic-<version>-x86_64.AppImage` (appimagetool 1.9.1). Started with `--appimage-extract-and-run` it reaches `first-frame`
+  (3.8 s JVM uptime) and paints the same UI; idle RSS of the process is about 166 MB right after start (not the 60 s sampled value).
+  Jenkins `PUKLIC/build-installers` builds `.deb` and `.AppImage` from every push to `main`.
+- Voice stack in the shrunk jars (headless probe): the bundled FFmpeg natives provide `libopus` (encode and decode), `libx264`
+  and `libvpx` encoders and an H.264 decoder; `DefaultVoiceClient`, `LibdaveDaveSessionFactory`, `DefaultScreenShareClient`, JNA and
+  dbus-java load without error. A live voice call needs a real Discord voice server (the mock has no voice gateway) and was not run.
+- Tray: `LinuxTrayService` (and the macOS one) is a no-op stub that nothing in the app uses, so there is no tray to verify on any
+  platform; tracked in its own issue.
+- `.dmg` and `.msi`: not built in CI (Jenkins has only a `mac-arm64` agent and no Windows agent); they stay a manual build on
+  the Mac and a Windows host.
 
 ## Conclusion and caveats
 
