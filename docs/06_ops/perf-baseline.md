@@ -154,6 +154,62 @@ Same VM as above (Ubuntu 24.04, XFCE session with session D-Bus and PipeWire, vi
 - `.dmg` and `.msi`: not built in CI (Jenkins has only a `mac-arm64` agent and no Windows agent); they stay a manual build on
   the Mac and a Windows host.
 
+## Cold start optimisation (PUKLIC-145)
+
+Result: cold start to first frame went from 3.5 s to about 1.5 s (target < 2 s met) and idle RSS dropped by about 12 MB, on the
+quiet VM of PUKLIC-138 (real X11 session, llvmpipe, `SKIKO_RENDER_API=SOFTWARE_FAST`, mock Discord on loopback). Medians of 3 to 5
+runs, spawn to milestone:
+
+| Build | main-entered | graph-created | session-connected | first-frame | Idle RSS (VM) |
+|---|---|---|---|---|---|
+| Before (`main` at 119c792, shrunk image) | 1.0 s | - | 2.1 s | 3.5 s | 161.3 MB |
+| Start-up warm-up only (also what the AppImage gets) | 0.9 s | 1.3 s | 1.9 s | 2.8 s | 161.8 MB |
+| AppCDS archive only | 0.7 s | - | 1.2 s | 2.05 s | 150.4 MB |
+| Warm-up + AppCDS archive, in-place image | 0.56 s | 0.7 s | 0.95 s | 1.52 s | 149.4 MB |
+| Warm-up + AppCDS archive, installed from the `.deb` | 0.64 s | 0.77 s | 1.04 s | 1.63 s | 149.8 MB |
+
+On the Xvfb pod the same archive gives idle RSS 137.6 / 137.8 MB (before 149.2 MB), so the
+0.8 MB margin of PUKLIC-137 grew to about 12 MB. The idle RSS of the VM is about 12 MB above the Xvfb figures elsewhere in this document (real X server, different libraries); only
+the differences are comparable. The archive lowers RSS because the class metadata is mapped from the file instead of being copied
+into Metaspace (RssAnon -24 MB, RssFile +12 MB).
+
+What was kept:
+
+1. **AppCDS archive** (`-XX:SharedArchiveFile=$APPDIR/puklic.jsa`, Linux launcher config). The JDK classes and about 10,000 classes of
+   the app are parsed, verified and linked once at build/install time instead of at every start. The `jlink` runtime has no default
+   CDS archive, so this is a static archive dumped with the image's own runtime from a class list.
+   - The class list comes from a training run of the shrunk image (`tools/perf/cds_archive.py`: mock Discord, first frame, session,
+     channel auto-test). Gradle task `recordCdsClassList` runs it before `packageReleaseDeb` and fails soft (a warning, the `.deb`
+     is then built without an archive), because it needs a display (`DISPLAY` or `tools/perf/setup-xvfb.sh`) and `python3`.
+   - The archive records the absolute class path and the jar timestamps and is rejected (silently, the JVM starts normally) when the
+     jars are somewhere else. Relocation of the app class path does not work in JDK 21 for this layout (checked: `Unable to map
+     shared spaces` with `-Xshare:on`). So the `.deb` ships `puklic.classlist` and its `postinst` dumps `puklic.jsa` next to the
+     jars at install and upgrade (about 20 s, no display needed, 61 MB on disk, removed by `postrm`; a failed dump deletes the file
+     and is ignored). `tools/perf/cds_archive.py --app-dir ...` dumps in place for the perf harness.
+   - **AppImage and dev runs get no archive**: the AppImage mount path changes on every start, so the archive can never match
+     (the option points to a missing file, which the JVM ignores; verified, start takes the "warm-up only" time).
+2. **Parallel start-up warm-up** (`StartupWarmup`): the native SQLite library (extracted and loaded on first database access,
+   including a process spawn in sqlite-jdbc's OS detection) and the Skia system font scan run on two daemon threads from the first
+   line of `main`, while the UI thread initialises AWT, logging and the dependency graph. Worth about 0.65 s on its own and no RSS cost.
+3. `StartupTiming` no longer loads `java.lang.management` (about 50 ms on the first milestone) and has a `graph-created` milestone.
+
+Tried and rejected:
+
+- `-XX:+UnlockDiagnosticVMOptions -XX:ArchiveRelocationMode=0` (map the archive at its preferred address, skips relocation): no
+  change within noise (1.55 to 1.65 s).
+- Dynamic archive (`-XX:ArchiveClassesAtExit` / `-XX:+AutoCreateSharedArchive`): needs a base archive, which the `jlink` runtime
+  does not have (PUKLIC-128 measured +12 MB RSS for it).
+- Moving the whole `DependencyGraph.create()` to a background thread: Decompose asserts the main thread when `RootComponent` is
+  built, so only the UI-independent parts (SQLite, fonts) are warmed up.
+
+Still on the critical path (class-load log, `-Xlog:class+load`): JVM boot plus AWT/Swing init until `main` (0.55 s), the dependency
+graph (0.15 s: database schema, HTTP client), window creation and first composition (about 0.8 s).
+
+Reproduce on a Linux machine with a display (or Xvfb): `tools/perf/run.sh` builds the image; then
+`python3 tools/perf/cds_archive.py --app-dir desktop/app/build/compose/binaries/main-release/app/Puklic` creates the archive in place and
+`python3 tools/perf/measure.py --app-dir ... --scenarios idle` reports `firstFrameMs`, `sessionConnectedMs` and RSS. Remove
+`lib/app/puklic.jsa` from the image to measure the "no archive" case.
+
 ## Conclusion and caveats
 
 - JVM tuning cut idle RSS by 66 MB and active RSS by 90 MB. The active target is met with margin.
@@ -161,6 +217,6 @@ Same VM as above (Ubuntu 24.04, XFCE session with session D-Bus and PipeWire, vi
   stacks; further reduction needs structural work (fewer eager-loaded libraries, trimming Logback, ProGuard/R8 shrinking of the app
   image), not flags. Tracked as follow-up work in PUKLIC-128.
 - Cold start was first measured only under load (5.8 to 8.5 s, not a valid verdict). The quiet-machine re-measurement
-  (PUKLIC-138, below) shows about 3.6 s, so the 2 s target is not met.
+  (PUKLIC-138, below) shows about 3.6 s, so the 2 s target was not met; PUKLIC-145 (above) brings it to about 1.5 s with an AppCDS archive (`.deb`) and 2.8 s without one (AppImage).
 - The mock has no TLS, no CDN (avatars and icons are `null`) and a warm OS page cache; a real account pulls more data.
 - Not verified: macOS, Windows, real GPU rendering, real Discord traffic.

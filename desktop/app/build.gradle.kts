@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.coil.network.ktor3)
     implementation(libs.kermit)
     implementation(libs.slf4j.api)
+    implementation(libs.sqlite.jdbc)
     implementation(libs.slf4j.jdk14)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.kotest.runner.junit5)
@@ -63,6 +64,11 @@ dependencies {
 // glibc-only HotSpot flag (not recognised on macOS / Windows JVMs): periodically returns freed native
 // heap pages, which drops idle RSS by about 4 MB after the class-loading burst at startup.
 val glibcNativeHeapTrimArgs = listOf("-XX:TrimNativeHeapInterval=5000")
+
+// Application class-data-sharing archive (PUKLIC-145): the JVM maps it instead of parsing and verifying about
+// 8,000 classes at start (cold start 3.5 s -> 1.5 s, idle RSS -11 MB). The file is created next to the jars by the
+// .deb postinst or by `tools/perf/cds_archive.py`; when it is absent (AppImage, dev runs) the JVM ignores the option.
+val appCdsArchiveArgs = listOf("-XX:SharedArchiveFile=\$APPDIR/puklic.jsa")
 
 compose.desktop {
     application {
@@ -79,6 +85,7 @@ compose.desktop {
         )
         if (System.getProperty("os.name").lowercase().contains("linux")) {
             jvmArgs += glibcNativeHeapTrimArgs
+            jvmArgs += appCdsArchiveArgs
         }
         buildTypes.release.proguard {
             version.set("7.10.0")
@@ -218,10 +225,45 @@ val debRuntimeDependencies = listOf(
     "libsecret-tools",
 )
 
+fun patchMaintainerScript(script: File, afterCaseLabel: String, snippet: String) {
+    val lines = script.readLines()
+    val labelIndex = lines.indexOfFirst { it.trim() == afterCaseLabel }
+    check(labelIndex >= 0) { "Case label '$afterCaseLabel' not found in ${script.name}" }
+    script.writeText((lines.take(labelIndex + 1) + snippet.trim().lines() + lines.drop(labelIndex + 1)).joinToString("\n") + "\n")
+}
+
 fun runProcess(workingDir: File, vararg command: String) {
     val exitCode = ProcessBuilder(*command).directory(workingDir).inheritIO().start().waitFor()
     check(exitCode == 0) { "${command.first()} exited with $exitCode" }
 }
+
+val cdsClassListName = "puklic.classlist"
+val cdsArchiveName = "puklic.jsa"
+val releaseAppImageDir = layout.buildDirectory.dir("compose/binaries/main-release/app/Puklic")
+
+val recordCdsClassList = tasks.register("recordCdsClassList") {
+    description = "Training run of the shrunk app image that records the AppCDS class list (tools/perf/cds_archive.py)."
+    group = "compose desktop"
+    dependsOn("createReleaseDistributable")
+    notCompatibleWithConfigurationCache("Runs an external training process from doLast")
+    val script = rootProject.file("tools/perf/cds_archive.py")
+    onlyIf { System.getProperty("os.name").lowercase().contains("linux") }
+    doLast {
+        val result = runCatching {
+            runProcess(rootDir, "python3", "-I", script.absolutePath, "--app-dir", releaseAppImageDir.get().asFile.absolutePath, "--class-list-only")
+        }
+        result.onFailure {
+            logger.warn("recordCdsClassList: training run failed (${it.message}); the .deb is built without an AppCDS archive")
+        }
+    }
+}
+
+val cdsPostinstSnippet = """
+# AppCDS archive (PUKLIC-145): created here because it records the absolute install path of the jars.
+CDS_DIR=/opt/puklic/lib/app
+JAVA_TOOL_OPTIONS="-Xshare:dump -XX:SharedClassListFile=${'$'}CDS_DIR/$cdsClassListName -XX:SharedArchiveFile=${'$'}CDS_DIR/$cdsArchiveName" \
+    /opt/puklic/bin/Puklic >/dev/null 2>&1 || rm -f "${'$'}CDS_DIR/$cdsArchiveName"
+"""
 
 val patchDebPostBuild = tasks.register("patchDebPostBuild") {
     description = "Post-processes the .deb produced by packageDeb / packageReleaseDeb: injects Depends (#15) and FHS symlinks (#20)."
@@ -327,6 +369,18 @@ val patchDebPostBuild = tasks.register("patchDebPostBuild") {
                 logger.warn("patchDebPostBuild:   ${optIcon} not present — skipping pixmap bridge")
             }
 
+            // --- (3) AppCDS archive (PUKLIC-145) ----------------------------
+            val trainedClassList = File(releaseAppImageDir.get().asFile, "lib/app/$cdsClassListName")
+            val isReleaseDeb = deb.parentFile.parentFile.name == "main-release"
+            if (isReleaseDeb && trainedClassList.exists()) {
+                trainedClassList.copyTo(File(work, "opt/puklic/lib/app/$cdsClassListName"), overwrite = true)
+                patchMaintainerScript(File(work, "DEBIAN/postinst"), "configure)", cdsPostinstSnippet)
+                patchMaintainerScript(File(work, "DEBIAN/postrm"), "purge|remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)", "rm -f /opt/puklic/lib/app/$cdsArchiveName\n")
+                logger.lifecycle("patchDebPostBuild:   added AppCDS class list and postinst archive dump")
+            } else {
+                logger.warn("patchDebPostBuild:   no AppCDS class list for ${deb.name}; the .deb ships without an archive")
+            }
+
             // Repack in place (dpkg-deb -b <dir> <file>).
             runProcess(work, "dpkg-deb", "-b", work.absolutePath, deb.absolutePath)
         }
@@ -335,6 +389,10 @@ val patchDebPostBuild = tasks.register("patchDebPostBuild") {
 
 tasks.matching { it.name == "packageDeb" || it.name == "packageReleaseDeb" }.configureEach {
     finalizedBy(patchDebPostBuild)
+}
+
+tasks.matching { it.name == "packageReleaseDeb" }.configureEach {
+    dependsOn(recordCdsClassList)
 }
 
 // ---------------------------------------------------------------------------

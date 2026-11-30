@@ -1,7 +1,6 @@
 package dev.puklic.desktop
 
 import co.touchlab.kermit.Logger
-import java.lang.management.ManagementFactory
 
 private const val STARTUP_TAG: String = "Startup"
 
@@ -11,8 +10,10 @@ private const val STARTUP_TAG: String = "Startup"
  * launcher subtract its own spawn timestamp, covering the JVM boot that precedes `main`.
  */
 internal object StartupTiming {
+    private val jvmStartMs: Long = ProcessHandle.current().info().startInstant().map { it.toEpochMilli() }.orElse(System.currentTimeMillis())
+
     fun milestone(name: String) {
-        val jvmUptimeMs = ManagementFactory.getRuntimeMXBean().uptime
+        val jvmUptimeMs = System.currentTimeMillis() - jvmStartMs
         Logger.i(STARTUP_TAG) {
             "milestone=$name jvmUptimeMs=$jvmUptimeMs epochMs=${System.currentTimeMillis()}"
         }

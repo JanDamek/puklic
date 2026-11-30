@@ -55,12 +55,18 @@ private const val IMAGE_CACHE_MAX_BYTES: Long = 50L * 1024 * 1024
  * [PuklicApp]. The window respects a minimum size that keeps the Compact layout usable
  * (480×600 per `docs/04_ui/adaptive-layouts.md`).
  */
-public fun main(): Unit = application {
+public fun main(): Unit {
+    StartupWarmup.start()
+    runApplication()
+}
+
+private fun runApplication(): Unit = application {
     LoggingBootstrap.install()
     StartupTiming.milestone("main-entered")
     CrashReporter.install()
     configureDockIcon()
     val graph = remember { DependencyGraph.create() }
+    StartupTiming.milestone("graph-created")
     SingletonImageLoader.setSafe { context ->
         buildImageLoader(context, graph)
     }

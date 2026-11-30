@@ -19,6 +19,8 @@ Results and methodology: `docs/06_ops/perf-baseline.md`.
 - `measure.py` — launches the packaged app against the mock with a fresh HOME per run, reads
   `VmRSS` from `/proc/<pid>/status` and the `Startup` milestones from the app log, repeats, and
   prints/writes median results.
+- `cds_archive.py` — training run + AppCDS class list/archive of an app image (`lib/app/puklic.classlist`, `puklic.jsa`),
+  used by the Gradle task `recordCdsClassList` and for measuring the archived start (PUKLIC-145).
 - `setup-xvfb.sh` — rootless Xvfb (+ X11/GL client libraries, `objcopy` for jlink) for hosts
   without a display, via `apt-get download` + `dpkg -x`.
 
