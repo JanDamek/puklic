@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -25,6 +27,9 @@ import okio.Path.Companion.toOkioPath
 import java.io.File
 import dev.puklic.desktop.crash.CrashReporter
 import dev.puklic.desktop.logging.LoggingBootstrap
+import dev.puklic.desktop.tray.TrayCommand
+import dev.puklic.desktop.tray.TrayController
+import dev.puklic.desktop.tray.TrayStrings
 import dev.puklic.desktop.update.UpdateBanner
 import dev.puklic.ui.PuklicApp
 import dev.puklic.ui.image.AnimatedGifDecoder
@@ -71,8 +76,36 @@ private fun runApplication(): Unit = application {
         buildImageLoader(context, graph)
     }
     val windowState: WindowState = rememberWindowState(width = 1280.dp, height = 800.dp)
+    var windowVisible by remember { mutableStateOf(true) }
+    var firstFrameShown by remember { mutableStateOf(false) }
+    val showWindow = {
+        windowVisible = true
+        windowState.isMinimized = false
+    }
+    LaunchedEffect(firstFrameShown) {
+        if (!firstFrameShown) return@LaunchedEffect
+        val controller = TrayController(
+            tray = graph.trayService,
+            sessionManager = graph.sessionManager,
+            strings = TrayStrings.forLocale(),
+            scope = graph.applicationScope,
+        ) { command ->
+            when (command) {
+                TrayCommand.ToggleWindow ->
+                    if (windowVisible && !windowState.isMinimized) windowVisible = false else showWindow()
+                TrayCommand.ShowWindow -> showWindow()
+                TrayCommand.OpenSettings -> {
+                    showWindow()
+                    graph.rootComponent.openSettings()
+                }
+                TrayCommand.Quit -> exitApplication()
+            }
+        }
+        controller.start()
+    }
     Window(
         onCloseRequest = ::exitApplication,
+        visible = windowVisible,
         state = windowState,
         title = "Puklic",
         icon = painterResource(WINDOW_ICON_RESOURCE),
@@ -81,6 +114,7 @@ private fun runApplication(): Unit = application {
         LaunchedEffect(Unit) {
             withFrameNanos { }
             StartupTiming.milestone("first-frame")
+            firstFrameShown = true
         }
         val update by graph.updateScheduler.update.collectAsState()
         Column(modifier = Modifier.fillMaxSize()) {

@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(projects.shared.platformApi)
+    implementation(projects.desktop.platformTray)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kermit)
     // JNA: SecureStorage uses Security.framework SecItem* APIs to write iCloud-

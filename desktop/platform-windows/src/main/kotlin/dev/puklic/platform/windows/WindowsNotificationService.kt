@@ -5,12 +5,7 @@ import dev.puklic.platform.Notification
 import dev.puklic.platform.NotificationCapabilities
 import dev.puklic.platform.NotificationHandle
 import dev.puklic.platform.NotificationService
-import java.awt.Color
-import java.awt.GraphicsEnvironment
-import java.awt.Image
-import java.awt.SystemTray
 import java.awt.TrayIcon
-import java.awt.image.BufferedImage
 
 /**
  * Windows toast surface backed by the AWT [SystemTray] balloon
@@ -27,13 +22,11 @@ import java.awt.image.BufferedImage
  */
 class WindowsNotificationService(
     private val environment: Environment = Environment.System,
+    private val tray: WindowsTrayService = WindowsTrayService(environment),
 ) : NotificationService {
 
     override val supported: NotificationCapabilities =
         NotificationCapabilities(actions = false, images = false, markup = false)
-
-    @Volatile
-    private var trayIcon: TrayIcon? = null
 
     override suspend fun show(notification: Notification): NotificationHandle {
         val id = notification.tag ?: notification.title
@@ -43,7 +36,7 @@ class WindowsNotificationService(
             }
             return NotificationHandle(id = id)
         }
-        val icon = ensureTrayIcon() ?: run {
+        val icon = tray.trayIcon() ?: run {
             Logger.i(LOG_TAG) {
                 "tray install failed — notification logged: ${notification.title}"
             }
@@ -59,51 +52,14 @@ class WindowsNotificationService(
         // dismiss lifecycle. No-op.
     }
 
-    private fun ensureTrayIcon(): TrayIcon? {
-        val existing = trayIcon
-        if (existing != null) return existing
-        return synchronized(this) {
-            val cached = trayIcon
-            if (cached != null) return@synchronized cached
-            val tray = SystemTray.getSystemTray()
-            val newIcon = TrayIcon(buildTrayImage(), TRAY_TOOLTIP)
-            newIcon.isImageAutoSize = true
-            try {
-                tray.add(newIcon)
-            } catch (ex: java.awt.AWTException) {
-                Logger.w(LOG_TAG, ex) { "SystemTray.add failed" }
-                return@synchronized null
-            }
-            trayIcon = newIcon
-            newIcon
-        }
-    }
-
-    private fun buildTrayImage(): Image {
-        val img = BufferedImage(TRAY_ICON_SIZE, TRAY_ICON_SIZE, BufferedImage.TYPE_INT_ARGB)
-        val g = img.createGraphics()
-        try {
-            g.color = Color(0, 0, 0, 0)
-            g.fillRect(0, 0, TRAY_ICON_SIZE, TRAY_ICON_SIZE)
-        } finally {
-            g.dispose()
-        }
-        return img
-    }
-
     /** Test seam — lets unit tests force the headless path without futzing JVM flags. */
-    interface Environment {
-        fun trayAvailable(): Boolean
-
+    interface Environment : WindowsTrayEnvironment {
         object System : Environment {
-            override fun trayAvailable(): Boolean =
-                !GraphicsEnvironment.isHeadless() && SystemTray.isSupported()
+            override fun trayAvailable(): Boolean = WindowsTrayEnvironment.System.trayAvailable()
         }
     }
 
     companion object {
         private const val LOG_TAG = "WindowsNotificationService"
-        internal const val TRAY_TOOLTIP = "Puklic"
-        internal const val TRAY_ICON_SIZE = 16
     }
 }

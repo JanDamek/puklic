@@ -44,6 +44,7 @@ include(":desktop:app")
 include(":desktop:platform-linux")
 include(":desktop:platform-macos")
 include(":desktop:platform-macos-appstore")
+include(":desktop:platform-tray")
 include(":desktop:platform-windows")
 
 // ── Android modules ────────────────────────────────────────────────────────

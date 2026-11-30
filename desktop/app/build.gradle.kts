@@ -128,6 +128,9 @@ compose.desktop {
                 "java.net.http",
                 "jdk.unsupported",
                 "jdk.crypto.ec",
+                // dbus-java authenticates with the unix user id from com.sun.security.auth.module.UnixSystem;
+                // without this module every D-Bus connection (tray, portals) fails in the jlinked runtime.
+                "jdk.security.auth",
             )
 
             linux {

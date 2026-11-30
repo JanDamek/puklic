@@ -63,18 +63,23 @@ Notification actions (Reply, Mark as read) propagated back via `Channel<Notifica
 
 ```kotlin
 interface TrayService {
-    fun setIcon(iconPath: String)
-    fun setTooltip(text: String)
-    fun setMenu(items: List<TrayMenuItem>)
     val clicks: SharedFlow<TrayClickEvent>
+    fun update(state: TrayState)   // status + unread mentions + tooltip + localized menu
+    fun dispose()
 }
 ```
 
+The app layer (`TrayController` in `:desktop:app`) builds a `TrayState` from the active session (connection state and the sum
+of `ReadStateView.mentionCount`) and pushes it on every change; the platform implementation renders it (icon from
+`TrayIconRenderer` in `:desktop:platform-tray`) and reports clicks. The native tray is created lazily on the first `update`,
+after the first frame, so it stays off the start-up path. Icon precedence: error, unread mentions, disconnected, connected.
+
 | Platform | Implementation |
 |---|---|
-| Linux | StatusNotifierItem (KDE/GNOME via libayatana-appindicator or D-Bus directly) |
-| macOS | NSStatusItem |
-| Windows | Shell_NotifyIcon |
+| Linux | StatusNotifierItem + dbusmenu over the session bus with dbus-java (`LinuxTrayService`) |
+| macOS | `NSStatusItem` through the Objective-C runtime with JNA (`MacOsTrayService`) |
+| Windows | AWT `SystemTray` (`WindowsTrayService`), the same icon also shows the toast balloons of `WindowsNotificationService` |
+| iOS / Android | none, `update` throws `PlatformUnavailable` |
 
 ### `AudioCaptureService` (Phase 3)
 

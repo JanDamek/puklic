@@ -20,21 +20,25 @@ import dev.puklic.platform.PlatformClipboard
 import dev.puklic.platform.PlatformOpen
 import dev.puklic.platform.PlatformPaths
 import dev.puklic.platform.SecureStorage
+import dev.puklic.platform.TrayService
 import dev.puklic.platform.linux.LinuxNotificationService
 import dev.puklic.platform.linux.LinuxPlatformClipboard
 import dev.puklic.platform.linux.LinuxPlatformOpen
 import dev.puklic.platform.linux.LinuxPlatformPaths
 import dev.puklic.platform.linux.LinuxSecureStorage
+import dev.puklic.platform.linux.LinuxTrayService
 import dev.puklic.platform.macos.MacOsNotificationService
 import dev.puklic.platform.macos.MacOsPlatformClipboard
 import dev.puklic.platform.macos.MacOsPlatformOpen
 import dev.puklic.platform.macos.MacOsPlatformPaths
 import dev.puklic.platform.macos.MacOsSecureStorage
+import dev.puklic.platform.macos.MacOsTrayService
 import dev.puklic.platform.windows.WindowsNotificationService
 import dev.puklic.platform.windows.WindowsPlatformClipboard
 import dev.puklic.platform.windows.WindowsPlatformOpen
 import dev.puklic.platform.windows.WindowsPlatformPaths
 import dev.puklic.platform.windows.WindowsSecureStorage
+import dev.puklic.platform.windows.WindowsTrayService
 import dev.puklic.screencast.ScreenCaptureFactory
 import dev.puklic.screencast.macos.MacScreenCaptureFactory
 import dev.puklic.screencast.windows.WindowsScreenCaptureFactory
@@ -120,6 +124,7 @@ public class DependencyGraph private constructor(
     public val emojiResolver: EmojiResolver,
     public val updateScheduler: UpdateCheckerScheduler,
     public val screenCaptureFactory: ScreenCaptureFactory?,
+    internal val trayService: TrayService,
 ) {
     public companion object {
         public fun create(): DependencyGraph {
@@ -145,10 +150,16 @@ public class DependencyGraph private constructor(
                 DesktopOs.Windows -> WindowsSecureStorage()
                 DesktopOs.Linux -> LinuxSecureStorage()
             }
+            val windowsTray by lazy { WindowsTrayService() }
             val notifications: NotificationService = when (os) {
                 DesktopOs.MacOs -> MacOsNotificationService()
-                DesktopOs.Windows -> WindowsNotificationService()
+                DesktopOs.Windows -> WindowsNotificationService(tray = windowsTray)
                 DesktopOs.Linux -> LinuxNotificationService()
+            }
+            val trayService: TrayService = when (os) {
+                DesktopOs.MacOs -> MacOsTrayService()
+                DesktopOs.Windows -> windowsTray
+                DesktopOs.Linux -> LinuxTrayService()
             }
             // Per-OS screencast factory. Linux is null because the Linux portal
             // capture is still owned by `:shared:voice`'s `DefaultScreenShareClient`
@@ -276,6 +287,7 @@ public class DependencyGraph private constructor(
                 emojiResolver = CdnEmojiResolver,
                 updateScheduler = updateScheduler,
                 screenCaptureFactory = screencastFactory,
+                trayService = trayService,
             )
         }
 

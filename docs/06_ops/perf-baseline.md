@@ -217,6 +217,33 @@ Reproduce on a Linux machine with a display (or Xvfb): `tools/perf/run.sh` build
 `python3 tools/perf/measure.py --app-dir ... --scenarios idle` reports `firstFrameMs`, `sessionConnectedMs` and RSS. Remove
 `lib/app/puklic.jsa` from the image to measure the "no archive" case.
 
+## Desktop tray (PUKLIC-146)
+
+Same pod and harness as above (shrunk image, Xvfb, `SKIKO_RENDER_API=SOFTWARE_FAST`, median of 3, no AppCDS archive); the three
+rows are different builds of the same tree, measured one after the other:
+
+| Build | Idle RSS | Active RSS |
+|---|---|---|
+| `main` before the tray (HEAD 8704c27) | 150.2 MB | 155.7 MB |
+| Tray, no session bus (the harness default; `LinuxTrayService` returns before it touches dbus-java) | 150.4 MB | 155.9 MB (1 run) |
+| Tray with a session bus and a StatusNotifierWatcher (item registered, icon + menu served) | 160.4 MB | 165.6 MB |
+
+- The pod measured `main` at 150.2 MB idle (the 149.8 MB of PUKLIC-137 was a different pod run), so the comparison is against the
+  same-day figure. The tray costs nothing measurable when the host has no tray (`DBUS_SESSION_BUS_ADDRESS` / `$XDG_RUNTIME_DIR/bus`
+  absent) because dbus-java is not even loaded; the icon is only rendered after a successful connect.
+- With a tray host the tray costs about **+10 MB** (RssAnon +9.6 MB): dbus-java, jnr-ffi class generation and the connection threads,
+  plus Java2D icon rendering. That is above the 150 MB idle target on every desktop that shows the tray. A plain JVM test
+  (`Mem` harness, AWT already loaded) puts dbus-java with the jnr transport at +17 MB and with the JDK-native unix-socket transport
+  (`dbus-java-transport-native-unixsocket`) at +10 MB, so the transport is the largest part; the native transport cannot connect to
+  `unix:abstract=` session buses (the JDK has no abstract unix sockets), which is why it was not switched app-wide here.
+- Found by this live check, fixed in the same change: the jlinked runtime lacked `jdk.security.auth`, so every dbus-java connection failed in the
+  shrunk build with `NoClassDefFoundError: com.sun.security.auth.module.UnixSystem` (tray, and the portal D-Bus calls of screen sharing).
+  `jdk.security.auth` is now in the `modules(...)` list of `desktop/app/build.gradle.kts`.
+- Verified live against a real StatusNotifierWatcher on a private session bus (dbus-java watcher, `gdbus` as the host side): the packaged
+  shrunk build registers `org.kde.StatusNotifierItem-<pid>-1`; `GetAll` of the item, `GetLayout`/`GetGroupProperties`/`Event` of
+  dbusmenu and `Activate` answer correctly and a state change bumps the menu revision. Not verified: a real panel (Plasma, XFCE, waybar,
+  GNOME extension), macOS `NSStatusItem` (compiled only), the Windows AWT tray (compiled only).
+
 ## Conclusion and caveats
 
 - JVM tuning cut idle RSS by 66 MB and active RSS by 90 MB. The active target is met with margin.

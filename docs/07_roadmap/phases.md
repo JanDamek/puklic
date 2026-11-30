@@ -169,6 +169,7 @@ Desktop builds (GitHub Releases) keep full feature set.
 - [x] Crash reporting — local crash dumps to `<logDir>/crashes/crash-<ts>.txt` via `dev.puklic.desktop.crash.CrashReporter`; opt-in remote upload remains TODO
 - [x] Logging — SLF4J on `java.util.logging` (`slf4j-jdk14`) on desktop (10 MB size rotation, 14 files; Logback was dropped for idle RSS, PUKLIC-137); Kermit (multiplatform call sites) bridged into SLF4J; token redaction via `RedactingFormatter` (Bearer / Authorization / `mfa.*`). Log dir: Linux `$XDG_DATA_HOME/puklic/logs` (canonical); macOS `~/Library/Logs/Puklic` (dev-side)
 - [x] i18n framework (English + Czech via Compose Multiplatform resources, PUKLIC-135; see `docs/04_ui/i18n.md`)
+- [x] Desktop tray (PUKLIC-146): four icon states (connected, disconnected, unread mentions with count, error), menu and tooltip, left click shows/hides the window; StatusNotifierItem + dbusmenu on Linux (verified against a watcher on a private session bus), `NSStatusItem` on macOS (compiled only, not run on a Mac), AWT `SystemTray` on Windows (compiled only); see `docs/03_infrastructure/platform-abstractions.md`
 - [ ] Accessibility (Compose semantics, keyboard navigation)
 - [x] Update mechanism (auto-update on desktop) — opt-in check against GitHub Releases API
       (`UpdateChecker` + `UpdateCheckerScheduler` in `:desktop:app`), banner notifies user, opens
@@ -185,7 +186,7 @@ user "všechny platformy stejně":
 - Windows desktop x86_64: **officially shipped** (FP-10 2026-05-29, issue #50) —
   .exe + .msi via Compose Desktop jpackage on `windows-2022` GitHub runners;
   platform actuals in `:desktop:platform-windows` (Credential Manager via JNA
-  Advapi32, Shell32 ShellExecuteW, SystemTray balloon, %APPDATA%
+  Advapi32, Shell32 ShellExecuteW, SystemTray balloon and tray icon, %APPDATA%
   / %LOCALAPPDATA% paths); FP-9 `WindowsScreenCaptureFactory` wired into
   `DependencyGraph` for DXGI screen + WASAPI loopback capture.
 - macOS x86_64 (Intel): **out of scope**

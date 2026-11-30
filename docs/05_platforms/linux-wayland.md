@@ -57,7 +57,8 @@ shell out to standard CLI tools via `ProcessBuilder` (exec form, no shell). Trad
 | `PlatformOpen`           | `xdg-open` | `xdg-utils` |
 | `PlatformClipboard`      | `wl-copy` / `wl-paste` (Wayland), `xclip` fallback (X11) | `wl-clipboard` / `xclip` |
 | `PlatformPaths`          | Pure JVM (`File`), XDG-aware | — |
-| `TrayService` / `PlatformPresence` / `PlatformAutoStart` | Phase 1 stubs | Phase 2 |
+| `TrayService`            | StatusNotifierItem + dbusmenu over D-Bus (dbus-java, bundled) | A StatusNotifierWatcher from the desktop shell |
+| `PlatformPresence` / `PlatformAutoStart` | Phase 1 stubs | Phase 2 |
 
 If a CLI is missing the implementation throws `PlatformUnavailable` with the install hint.
 
@@ -92,8 +93,8 @@ extra latency or feature gap (notification actions, tray icon, idle detection) m
 | Lib | Purpose | Optional? |
 |---|---|---|
 | `libsecret-1` | Token storage (Secret Service API) | No (fallback file store with passphrase) |
-| `libdbus-1` | Notifications, tray | Yes (notifications fail gracefully) |
-| `libayatana-appindicator3-1` | System tray (StatusNotifierItem) | Yes (no tray icon if missing) |
+| `libdbus-1` | Notifications | Yes (notifications fail gracefully) |
+| StatusNotifierWatcher (`org.kde.StatusNotifierWatcher` on the session bus) | System tray | Yes (no tray icon without it) |
 | `libpipewire-0.3` | Audio capture (Phase 3) | Yes (no voice without it) |
 | `xdg-desktop-portal` | Screenshare (Phase 4) | Yes |
 | `xdg-desktop-portal-{gtk,kde,hyprland}` | Portal backend | Yes |
@@ -111,13 +112,25 @@ D-Bus `org.freedesktop.Notifications`:
 
 ### Tray
 
-`StatusNotifierItem` (KDE/GNOME via extension, Cinnamon, Budgie). Fallback to legacy `XEmbed` tray if SNI is unavailable.
+`LinuxTrayService` implements the freedesktop `StatusNotifierItem` protocol itself with dbus-java (no libayatana or GTK
+dependency): it exports `org.kde.StatusNotifierItem` at `/StatusNotifierItem` and `com.canonical.dbusmenu` at `/MenuBar`
+under the bus name `org.kde.StatusNotifierItem-<pid>-1` and registers with `org.kde.StatusNotifierWatcher`. Hosts: KDE Plasma,
+XFCE, waybar/sway trays, GNOME with the AppIndicator extension, Cinnamon, Budgie. There is no XEmbed fallback.
 
-Tray icon states:
-- Connected — base icon
-- Disconnected — orange dot
-- Unread mentions — red dot with count
+- The session bus is opened on the first tray update (after the first frame). Without a session bus the tray stays off (one
+  log line, no crash). When no watcher owns its name yet, the item registers as soon as one appears (`NameOwnerChanged`), so
+  enabling the GNOME extension later shows the icon without restarting Puklic.
+- The icon is sent as `IconPixmap` (24 and 48 px ARGB), there is no `IconName`, so one icon per state is shown on every theme.
+- Left click (`Activate`) shows or hides the main window; the menu comes from dbusmenu. Closing the window still quits the app.
+
+Tray icon states (precedence top to bottom when several apply):
 - Error — red triangle
+- Unread mentions — red dot with count (99 at most; the tooltip carries the exact count)
+- Disconnected — orange dot
+- Connected — base icon
+
+Menu: "Open Puklic", separator, "Mentions: N" (disabled, only when N > 0), "Status: Connected/Disconnected/Error" (disabled),
+separator, "Settings", "Quit Puklic". Texts live in `TrayStrings` (`:desktop:app`), see `docs/04_ui/i18n.md`.
 
 ### Desktop integration
 
@@ -163,7 +176,7 @@ Manual smoke test checklist (Phase 1):
 - [ ] Multi-monitor (window placement)
 - [ ] Clipboard copy/paste between Puklic and Firefox
 - [ ] Notification shows + actions work
-- [ ] Tray icon is visible
+- [ ] Tray icon is visible (needs a StatusNotifierWatcher; on GNOME the AppIndicator extension)
 - [ ] Drag & drop attachment from Nautilus / Dolphin
 
 ## Screencast via xdg-desktop-portal (Phase 3 of self-contained refactor)

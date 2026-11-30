@@ -42,7 +42,8 @@ idle detection matter.
 | `PlatformOpen`           | `/usr/bin/open` (incl. `-R` reveal-in-Finder) | NSWorkspace.openURL |
 | `PlatformClipboard`      | `/usr/bin/pbcopy` / `/usr/bin/pbpaste` for text; AWT `Toolkit.systemClipboard` for images | NSPasteboard direct |
 | `PlatformPaths`          | Pure JVM (`File`), `~/Library/...` conventions | — |
-| `TrayService` / `PlatformPresence` / `PlatformAutoStart` | Phase 1 stubs | NSStatusItem / IOKit IdleTime / LaunchAgent plist |
+| `TrayService`            | `NSStatusItem` through the Objective-C runtime with JNA (`MacOsTrayService`) | — |
+| `PlatformPresence` / `PlatformAutoStart` | Phase 1 stubs | IOKit IdleTime / LaunchAgent plist |
 
 ### Paths
 

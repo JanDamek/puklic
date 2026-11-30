@@ -33,6 +33,7 @@ puklic/
 │   ├── app/                          # :desktop:app
 │   ├── platform-linux/               # :desktop:platform-linux     (canonical shipping target)
 │   ├── platform-macos/               # :desktop:platform-macos     (developer-side only, not shipped)
+│   ├── platform-tray/                # :desktop:platform-tray      (tray icon renderer shared by the OS modules)
 │   ├── media-pipewire/               # :desktop:media-pipewire     (Phase 3)
 │   └── media-portal/                 # :desktop:media-portal       (Phase 4, xdg-desktop-portal)
 │
@@ -143,7 +144,7 @@ puklic/
 
 ### `:desktop:platform-linux`
 
-- **Purpose:** Linux `actual` implementations of `:shared:platform-api` — libsecret, D-Bus notifications, libayatana tray, xdg-open
+- **Purpose:** Linux `actual` implementations of `:shared:platform-api` — libsecret, D-Bus notifications, StatusNotifierItem tray (dbus-java, no native tray library), xdg-open
 - **Targets:** JVM
 - **Dependencies:** JNA, dbus-java
 - **Depends on:** `:shared:platform-api`
@@ -154,6 +155,13 @@ puklic/
   `./gradlew :desktop:app:run` for local validation. Per CLAUDE.md §Platforms
   (issue #22, 2026-05-25). Windows platform module was removed in the same
   scope reduction.
+
+### `:desktop:platform-tray`
+
+- **Purpose:** the part of the desktop tray that is identical on every OS: `TrayIconRenderer` draws the four icon states
+  (connected, disconnected, unread mentions with count, error) from `icons/puklic-64.png` plus programmatic badges.
+- **Targets:** JVM
+- **Depends on:** `:shared:platform-api`; used by `:desktop:platform-linux`, `-macos` and `-windows`.
 
 ### `:desktop:media-pipewire` (Phase 3)
 
