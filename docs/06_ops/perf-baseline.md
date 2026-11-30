@@ -116,13 +116,29 @@ median of 3 runs.
 
 No measurable increase (the difference is run-to-run noise). CPU use of playback was not measured.
 
+## Cold start on a quiet machine (PUKLIC-138)
+
+Machine: temporary VM, Ubuntu 24.04, 8 vCPU, 12 GB RAM, real X11 session (`:0`, XFCE), virtio-gpu with software GL (llvmpipe, no
+hardware acceleration), load average below 1. Build: ProGuard-shrunk `createReleaseDistributable` of `main` at 3195f40, shipped launcher
+config, mock Discord on loopback. Spawn to milestone, 3 runs per render API (5 runs for the first row):
+
+| `SKIKO_RENDER_API` | main-entered | session-connected | first-frame (runs) |
+|---|---|---|---|
+| `SOFTWARE_FAST` | about 1.0 s | about 2.2 s | 3.5 / 3.6 / 3.7 / 3.7 / 3.7 s, median 3.5 s |
+| `OPENGL` (llvmpipe) | about 1.0 s | about 2.2 s | 3.7 to 4.6 s |
+| `SOFTWARE` | about 1.0 s | about 2.2 s | 3.7 to 3.9 s |
+
+Result: cold start to first frame is about 3.6 s, the 2 s target is NOT met. About 1.0 s is JVM start until `main`, the remaining
+2.6 s is from `main` to the first frame (DI graph, session connect at 2.2 s, Compose window and first composition). Not measured:
+real GPU (the VM only has llvmpipe), a physical desktop CPU, a warm class-data-sharing archive.
+
 ## Conclusion and caveats
 
 - JVM tuning cut idle RSS by 66 MB and active RSS by 90 MB. The active target is met with margin.
 - (Historical, before PUKLIC-137) Idle (184 MB vs 150 MB) was not met. The remainder is class metadata and symbols of the Compose, Ktor and Logback
   stacks; further reduction needs structural work (fewer eager-loaded libraries, trimming Logback, ProGuard/R8 shrinking of the app
   image), not flags. Tracked as follow-up work in PUKLIC-128.
-- Cold start was measured only under load, software rendering and Xvfb; 5.8 to 8.5 s is an upper bound and is not a valid
-  verdict against the 2 s target. A re-measurement on a quiet machine with a GPU is needed.
+- Cold start was first measured only under load (5.8 to 8.5 s, not a valid verdict). The quiet-machine re-measurement
+  (PUKLIC-138, below) shows about 3.6 s, so the 2 s target is not met.
 - The mock has no TLS, no CDN (avatars and icons are `null`) and a warm OS page cache; a real account pulls more data.
 - Not verified: macOS, Windows, real GPU rendering, real Discord traffic.
