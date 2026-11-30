@@ -232,7 +232,7 @@ rows are different builds of the same tree, measured one after the other:
   same-day figure. The tray costs nothing measurable when the host has no tray (`DBUS_SESSION_BUS_ADDRESS` / `$XDG_RUNTIME_DIR/bus`
   absent) because dbus-java is not even loaded; the icon is only rendered after a successful connect.
 - With a tray host the tray costs about **+10 MB** (RssAnon +9.6 MB): dbus-java, jnr-ffi class generation and the connection threads,
-  plus Java2D icon rendering. That is above the 150 MB idle target on every desktop that shows the tray. A plain JVM test
+  plus Java2D icon rendering. That is above the 150 MB idle target on every desktop that shows the tray; Jan accepted this on 2026-11-30 and raised the idle target to < 160 MB for a desktop with a tray host (< 150 MB stays the target without one). A plain JVM test
   (`Mem` harness, AWT already loaded) puts dbus-java with the jnr transport at +17 MB and with the JDK-native unix-socket transport
   (`dbus-java-transport-native-unixsocket`) at +10 MB, so the transport is the largest part; the native transport cannot connect to
   `unix:abstract=` session buses (the JDK has no abstract unix sockets), which is why it was not switched app-wide here.

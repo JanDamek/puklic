@@ -25,7 +25,7 @@ are out of scope.
 
 | | Electron Discord | Puklic |
 |---|---|---|
-| RAM idle | 400–800 MB | < 150 MB |
+| RAM idle | 400–800 MB | < 150 MB (< 160 MB with a system tray host) |
 | Cold start | 5–10 s | < 2 s |
 | Wayland | XWayland fallback with bugs | XWayland → native plan |
 | Screenshare on Wayland | broken / partial | xdg-desktop-portal + PipeWire |

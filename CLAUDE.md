@@ -193,7 +193,7 @@ When a feature idea only makes sense for automated accounts (scheduled messages,
 
 | Metric | Target |
 |---|---|
-| RAM idle (logged in, 1 guild) | < 150 MB |
+| RAM idle (logged in, 1 guild) | < 150 MB without a tray host; < 160 MB on a desktop that shows the tray (PUKLIC-146) |
 | RAM active (10 guilds, 5 channels cache) | < 300 MB |
 | Cold start (Linux) | < 2 s |
 | Desktop binary (with JVM) | < 80 MB |
