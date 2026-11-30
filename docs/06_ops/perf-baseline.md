@@ -186,8 +186,15 @@ What was kept:
      shared spaces` with `-Xshare:on`). So the `.deb` ships `puklic.classlist` and its `postinst` dumps `puklic.jsa` next to the
      jars at install and upgrade (about 20 s, no display needed, 61 MB on disk, removed by `postrm`; a failed dump deletes the file
      and is ignored). `tools/perf/cds_archive.py --app-dir ...` dumps in place for the perf harness.
-   - **AppImage and dev runs get no archive**: the AppImage mount path changes on every start, so the archive can never match
-     (the option points to a missing file, which the JVM ignores; verified, start takes the "warm-up only" time).
+   - **AppImage** (PUKLIC-148): the mount path changes on every start, so the archive cannot ship inside the image. `AppRun` instead
+     runs the first start straight from the mount and launches `prepare-cds-cache.sh` in the background, which copies the payload
+     to `${XDG_CACHE_HOME:-~/.cache}/puklic/appimage/<build-id>` (about 190 MB incl. the 61 MB archive), dumps the archive there
+     from the shipped `puklic.classlist` and marks the copy ready; every later start runs the cached copy and so gets the `.deb`
+     start-up time. One preparer at a time (mkdir lock), older builds are removed, a failed attempt leaves nothing. Checked
+     locally: 6,840 of 7,016 loaded classes come from the archive when started from a different mount path. Dev runs get no archive.
+   - **Jenkins** (`jervis-ci/Jenkinsfile.puklic`, PUKLIC-148): the job used to build the unshrunk `packageDistributionForCurrentOS`
+     installers, i.e. neither ProGuard nor the class list. It now builds `packageReleaseDeb` + `createReleaseDistributable` under
+     `xvfb-run` (container gets python3, Xvfb and the X/GL client libraries) and fails the build when `puklic.classlist` is missing.
 2. **Parallel start-up warm-up** (`StartupWarmup`): the native SQLite library (extracted and loaded on first database access,
    including a process spawn in sqlite-jdbc's OS detection) and the Skia system font scan run on two daemon threads from the first
    line of `main`, while the UI thread initialises AWT, logging and the dependency graph. Worth about 0.65 s on its own and no RSS cost.
@@ -217,6 +224,6 @@ Reproduce on a Linux machine with a display (or Xvfb): `tools/perf/run.sh` build
   stacks; further reduction needs structural work (fewer eager-loaded libraries, trimming Logback, ProGuard/R8 shrinking of the app
   image), not flags. Tracked as follow-up work in PUKLIC-128.
 - Cold start was first measured only under load (5.8 to 8.5 s, not a valid verdict). The quiet-machine re-measurement
-  (PUKLIC-138, below) shows about 3.6 s, so the 2 s target was not met; PUKLIC-145 (above) brings it to about 1.5 s with an AppCDS archive (`.deb`) and 2.8 s without one (AppImage).
+  (PUKLIC-138, below) shows about 3.6 s, so the 2 s target was not met; PUKLIC-145 (above) brings it to about 1.5 s with an AppCDS archive (`.deb`, and the AppImage from its second start on) and 2.8 s without one (AppImage first start).
 - The mock has no TLS, no CDN (avatars and icons are `null`) and a warm OS page cache; a real account pulls more data.
 - Not verified: macOS, Windows, real GPU rendering, real Discord traffic.

@@ -53,7 +53,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APRUN_SRC="$SCRIPT_DIR/AppRun"
 DESKTOP_SRC="$SCRIPT_DIR/puklic.desktop"
-for f in "$APRUN_SRC" "$DESKTOP_SRC"; do
+for f in "$APRUN_SRC" "$SCRIPT_DIR/prepare-cds-cache.sh" "$DESKTOP_SRC"; do
     if [ ! -f "$f" ]; then
         echo "ERROR: AppDir template file missing: $f" >&2
         exit 1
@@ -72,6 +72,8 @@ cp -a "$APP_IMAGE_DIR/." "$APPDIR/"
 
 # Layer AppDir-specific files.
 install -m 0755 "$APRUN_SRC" "$APPDIR/AppRun"
+install -m 0755 "$SCRIPT_DIR/prepare-cds-cache.sh" "$APPDIR/prepare-cds-cache.sh"
+echo "${PUKLIC_VERSION}-$(date -u +%Y%m%d%H%M%S)" > "$APPDIR/.puklic-build-id"
 install -m 0644 "$DESKTOP_SRC" "$APPDIR/puklic.desktop"
 install -m 0644 "$ICON_PATH" "$APPDIR/puklic.png"
 # AppImage also requires a top-level .DirIcon (symlink or copy of the icon).

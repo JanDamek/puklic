@@ -1,14 +1,23 @@
 #!/bin/sh
 # AppRun — AppImage entry point for Puklic.
 #
-# AppImage extracts this AppDir to a temporary mount point and invokes
-# $APPDIR/AppRun. We forward control to the jpackage-produced launcher
-# at $APPDIR/bin/Puklic with all original arguments.
-#
-# Compose Desktop / jpackage emits a fully self-contained app-image:
-#   bin/Puklic    — native launcher (runs bundled JRE)
-#   lib/...       — application jars, bundled runtime, resources
-# Nothing else is required at runtime; the AppRun is purely a relay.
+# AppImage mounts this AppDir at a new random path on every start, but an AppCDS archive is only valid at the
+# absolute path where it was dumped (PUKLIC-148). So the first start runs straight from the mount while a
+# background job (prepare-cds-cache.sh) copies the app to a stable per-user cache directory and dumps the
+# archive there; every later start runs the cached copy and gets the start-up time of the .deb. Without a class
+# list (the training run failed at build time) or without a cache directory the AppImage runs from the mount.
 HERE="$(dirname "$(readlink -f "${0}")")"
+CACHE_BASE="${XDG_CACHE_HOME:-${HOME:+${HOME}/.cache}}"
+BUILD_ID="$(cat "${HERE}/.puklic-build-id" 2>/dev/null)"
+
+if [ -n "${CACHE_BASE}" ] && [ -n "${BUILD_ID}" ] && [ -f "${HERE}/lib/app/puklic.classlist" ]; then
+    CACHE_ROOT="${CACHE_BASE}/puklic/appimage"
+    if [ -f "${CACHE_ROOT}/${BUILD_ID}/.cache-ready" ]; then
+        export APPDIR="${CACHE_ROOT}/${BUILD_ID}"
+        exec "${APPDIR}/bin/Puklic" "$@"
+    fi
+    setsid nice -n 19 "${HERE}/prepare-cds-cache.sh" "${HERE}" "${CACHE_ROOT}" "${BUILD_ID}" >/dev/null 2>&1 </dev/null &
+fi
+
 export APPDIR="${HERE}"
 exec "${HERE}/bin/Puklic" "$@"
